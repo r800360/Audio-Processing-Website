@@ -63,3 +63,38 @@ test("the upload uses the same origin and a valid WAV becomes a download", async
     global.OfflineAudioContext = oldContext;
   }
 });
+
+test("an interrupted section retries once and stereo sections keep their frame count", async () => {
+  const rate = 48000;
+  const frames = rate * 12;
+  const file = { size: 10000, arrayBuffer: async () => wavHeader(rate, 2, frames) };
+  const context = global.OfflineAudioContext;
+  global.OfflineAudioContext = class {
+    async decodeAudioData() {
+      return { sampleRate: rate, numberOfChannels: 2, duration: 12, length: frames,
+        getChannelData: () => new Float32Array(frames) };
+    }
+  };
+  function echo(url, options) {
+    const size = options.body.get("file").size;
+    expect(size).toBeLessThan(2300000);
+    const audio = new ArrayBuffer(size);
+    new Uint8Array(audio).set(new Uint8Array(wavHeader(rate, 2, (size - 44) / 4)));
+    return { ok: true, status: 200, headers: { get: () => "audio/wav" }, arrayBuffer: async () => audio };
+  }
+  const fetch = jest.spyOn(global, "fetch")
+    .mockRejectedValueOnce(new TypeError("Interrupted"))
+    .mockImplementation(echo);
+  try {
+    const report = jest.fn();
+    const result = await cleanFile(file, new AbortController().signal, report);
+    expect(report.mock.calls).toEqual([[1, 2], [2, 2]]);
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(result.blob.size).toBe(44 + frames * 4);
+    expect(result.duration).toBe(12);
+    expect(result.channels).toBe(2);
+  } finally {
+    fetch.mockRestore();
+    global.OfflineAudioContext = context;
+  }
+});

@@ -1,7 +1,7 @@
 // Uncompressed audio is bounded in both directions, independent of source codec.
 export const MAX_BYTES = 32 * 1024 * 1024;
 const MAX_SECONDS = 300;
-const SECTION_SAMPLES = 1_680_000;
+const SECTION_SAMPLES = 1_000_000;
 
 function writeText(view, offset, text) {
   for (let i = 0; i < text.length; ++i) view.setUint8(offset + i, text.charCodeAt(i));
@@ -71,9 +71,21 @@ function encodeSection(audio, start, end) {
 async function sendSection(file, signal) {
   const form = new FormData();
   form.append("file", file, "section.wav");
-  const response = await fetch("/api/upload", {
-    method: "POST", body: form, signal, cache: "no-store", redirect: "error",
-  });
+  // A section has no server-side state. A single retry after an interrupted
+  // transfer can recover the section without repeating a long recording.
+  let response;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (signal.aborted) throw new DOMException("Cancelled", "AbortError");
+    try {
+      response = await fetch("/api/upload", {
+        method: "POST", body: form, signal, cache: "no-store", redirect: "error",
+      });
+      if (![502, 503, 504].includes(response.status) || attempt) break;
+    } catch (error) {
+      if (attempt || signal.aborted || !(error instanceof TypeError)) throw error;
+    }
+    await new Promise(resolve => setTimeout(resolve, 500));
+  }
   if (!response.ok) {
     const info = await response.json().catch(() => ({}));
     throw new Error(info.error || "The audio service could not process this section. Please try again.");
