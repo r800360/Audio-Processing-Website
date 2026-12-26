@@ -1,7 +1,2 @@
-Flask
-flask-cors
-librosa
-numpy
-scikit-learn
-tensorflow
-torch
+-r frontend/requirements.txt
+gunicorn==23.0.0 ; sys_platform != 'win32'

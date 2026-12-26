@@ -1,4 +1,4 @@
-# Example of a simple denoising model using librosa and numpy
+"""Earlier training experiments. The live spectral filter is in frontend/audio_service/dsp.py."""
 import numpy as np
 import librosa
 import torch
@@ -145,41 +145,3 @@ def denoise_audio_lstm(filepath):
     sf.write(output_path, denoised_audio, dataset.sr)
     
     return output_path
-    
-# autoencoder = Autoencoder()
-# autoencoder.load_state_dict(torch.load('autoencoder.pth'))
-# autoencoder.eval()
-
-# with open('gmm.pkl', 'rb') as f:
-#     gmm = pickle.load(f)
-
-# def denoise_audio(filepath):
-#     y, sr = librosa.load(filepath, sr=None)
-#     S = librosa.feature.melspectrogram(y, sr=sr)
-
-#     # Denoise using the autoencoder
-#     S_denoised = []
-#     for frame in S.T:
-#         frame_tensor = torch.tensor(frame, dtype=torch.float32)
-#         frame_denoised = autoencoder(frame_tensor).detach().numpy()
-#         S_denoised.append(frame_denoised)
-#     S_denoised = np.array(S_denoised).T
-
-#     # Further denoise using the GMM
-#     S_denoised_flat = S_denoised.flatten().reshape(-1, 1)
-#     gmm_labels = gmm.predict(S_denoised_flat)
-#     S_denoised = S_denoised_flat[gmm_labels == 1].reshape(S_denoised.shape)
-
-#     output_path = filepath.replace('.wav', '_denoised.wav')
-#     librosa.output.write_wav(output_path, librosa.feature.inverse.mel_to_audio(S_denoised, sr=sr), sr)
-#     return output_path
-
-
-def denoise_audio(filepath):
-    y, sr = librosa.load(filepath, sr=None)
-    y_denoised = y#librosa.effects.remix(y)
-    output_path = filepath.replace('.wav', '_denoised.wav').replace('.mp3', '_denoised.mp3')
-    sf.write(output_path, y_denoised, sr)
-    return output_path
-
-

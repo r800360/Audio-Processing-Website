@@ -1,70 +1,17 @@
-# Getting Started with Create React App
+# React client
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+The public [Audio Cleaning App](https://audio-processing-website.vercel.app/) uses native file selection, Web Audio decoding and two audio players. [Local setup](../README.md#run-locally) uses the proxy in `package.json`. The deployed client uses the relative path `/api/upload`.
 
-## Available Scripts
+## Recording lifecycle
 
-In the project directory, you can run:
+- Selecting a file creates a local preview. Only **Upload and denoise** sends audio to the server.
+- `src/audio.js` decodes one mono or stereo file between 50 ms and five minutes, up to 32 MiB. The standard WAV header supplies the sample rate when it is between 8 and 96 kHz. Other inputs are decoded at 44.1 kHz.
+- Each request carries at most 1,680,000 core samples across all channels, with up to 180 ms of extra context at either edge. Each section covers at most 75 seconds before padding. This keeps both directions below the [Vercel function payload limits](https://vercel.com/docs/functions/limitations).
+- The client verifies the returned PCM format, sample rate, channels and frame count. It discards extra context, blends the 50 ms before each join, and writes one WAV header for the combined file.
+- The download uses a temporary browser URL. **Change file** releases the previews. **Cancel** stops the current request and prevents further sections from being sent.
 
-### `npm start`
+## Release checks
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Run `npm test -- --watchAll=false --runInBand` and `npm run build` from this directory. With the API available, try replacing one recording with another and choosing an invalid file. A failed request should show an error and leave no stale download.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
-
-### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+The Vercel project root is this directory. Keep `api/upload.py`, `audio_service/`, `.python-version` and `requirements.txt` together so each deployment contains the matching Python code. See the [service notes](../backend/README.md) for the request and response formats.

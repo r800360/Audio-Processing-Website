@@ -1,38 +1,37 @@
-.App {
-  text-align: center;
-}
-
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
-}
-
-.App-link {
-  color: #61dafb;
-}
-
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+main { width: min(650px, 92%); margin: clamp(36px, 9vh, 108px) auto 48px; }
+header, .file, .caption, .button { display: flex; align-items: center; gap: 14px; }
+header { justify-content: center; }
+.mark { display: grid; place-items: center; width: 48px; height: 48px; background: #113c40; color: #9ce4c8; border-radius: 14px; }
+h1 { font-size: clamp(24px, 5vw, 38px); line-height: 1.14; letter-spacing: -0.043em; margin: 0; font-weight: 680; }
+.intro, .hint, .formats, .caption span, details { color: #506366; }
+.intro { text-align: center; margin: 16px auto 28px; text-wrap: balance; }
+section { background: white; border: 1px solid #d9e3e0; padding: clamp(16px, 4vw, 30px); border-radius: 22px; box-shadow: 0 16px 38px -28px #1d4c51aa; }
+.drop { display: grid; justify-items: center; text-align: center; cursor: pointer; padding: 40px 16px; border: 1.5px dashed #94bcb3; border-radius: 14px; background: #f5fbf9; }
+.drop:hover, .drop.drag { background: #e8f7f2; border-color: #057a69; }
+.drop svg { color: #146b60; margin-bottom: 16px; }
+.drop strong { font-size: 20px; letter-spacing: -0.03em; }
+.drop input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.formats { font-size: 15px; margin: 3px 0 22px; text-wrap: balance; }
+.button { justify-content: center; padding: 12px 24px; border-radius: 10px; color: white; border: 0; background: #086859; font-weight: 620; text-decoration: none; }
+.button:hover, .drop:hover .button { background: #054c43; }
+.button:disabled { cursor: progress; background: #4c6966; }
+.primary { width: 100%; margin-top: 20px; }
+.file, .caption { justify-content: space-between; }
+.file { padding-bottom: 16px; border-bottom: 1px solid #dae2e0; }
+.file strong { min-width: 0; overflow-wrap: anywhere; }
+.quiet { color: #086859; background: none; border: 0; font-weight: 600; font-size: 15px; flex-shrink: 0; }
+.quiet:hover, summary:hover { text-decoration: underline; }
+.player { margin: 20px 0 0; }
+.caption { font-size: 14px; gap: 8px; flex-wrap: wrap; }
+audio { width: 100%; display: block; height: 48px; margin: 8px 0 0; }
+.hint { text-align: center; margin: 18px auto 0; text-wrap: balance; font-size: 14px; }
+.status:not(:empty) { font-size: 15px; margin-top: 18px; color: #126a59; }
+.error { padding: 12px 15px; border-radius: 9px; background: #fff3eb; color: #983511; margin-bottom: 0; }
+details { margin: 22px 6px 0; font-size: 15px; }
+summary { width: fit-content; margin: 0 auto; font-weight: 600; color: #355554; }
+@media (max-width: 420px) {
+  .mark { width: 36px; height: 36px; border-radius: 10px; }
+  .mark svg { width: 23px; }
+  header { gap: 9px; }
+  .drop { padding: 28px 12px; }
 }
